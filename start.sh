@@ -4,10 +4,13 @@ VM_VOLUME_SIZE="${VM_VOLUME_SIZE:-32G}"
 VM_MEMORY="${VM_MEMORY:-4G}"
 
 set -e
-set -x
 set -o nounset
 
-echo "${USERDATA}" > /userdata/user_data
+# USERDATA contains secrets (build token, registry credentials). Write it
+# before enabling xtrace so its contents are never echoed to the container log.
+printf '%s\n' "${USERDATA}" > /userdata/user_data
+
+set -x
 
 MIN_IMAGE_SIZE_BYTES=$(qemu-img info coreos_production_qemu_image.qcow2 | grep "virtual size" | cut -d " " -f 5 | tr -d "()")
 VM_VOLUME_SIZE_BYTES=$(numfmt --from=iec $VM_VOLUME_SIZE)
